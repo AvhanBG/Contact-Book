@@ -16,9 +16,17 @@ class ContactsBook:
             json.dump(self.contacts, file, indent=4)
 
     def add_contact(self):
-        firstname = input("Enter contact firstname: ").capitalize().strip()
-        
-        lastname = input("Enter contact lastname: ").capitalize().strip()
+        while True:
+            firstname = input("Enter contact firstname: ").capitalize().strip()
+            if firstname:
+                break
+            print("Firstname cannot be empty. Please enter a valid firstname.")
+
+        while True:
+            lastname = input("Enter contact lastname: ").capitalize().strip()
+            if lastname:
+                break
+            print("Lastname cannot be empty. Please enter a valid lastname.")
 
         while True:
             phone = input("Enter contact phone: ").strip()
@@ -32,42 +40,93 @@ class ContactsBook:
                 break
             print("Invalid email address. Please enter a valid email.")
 
-        name = f"{firstname} {lastname}"
+        name = (f"{firstname} {lastname}")
         self.contacts[name] = {
             "phone": phone,
             "email": email
         }
+
         self.save_contacts()
-        print(f"Contact {name} added successfully.")
+        print(f"Contact '{name}' added successfully.")
 
     def view_contacts(self):
         if not self.contacts:
             print("No contacts found.")
             return
         
-        for name, details in self.contacts.items():
+        for name, details in sorted(self.contacts.items(), key=lambda x: x[0].casefold()):
             print(f"Name: {name}, Phone: {details['phone']}, Email: {details['email']}")
 
     def search_contact(self):
-        search = input("Enter the name of the contact you would like to search for: ").capitalize().strip()
-        if not os.path.exists('contacts.json'):
-            print("No contacts found.")
+        choice = input("Would you like to search by name, phone number, or email?) ").strip().lower()
+
+        if choice == "name":
+            search = input("Enter the name of the contact you would like to search for: ").strip().casefold()
+            for name, details in self.contacts.items():
+                if name.casefold() == search:
+                    print(f"Name: {name}, Phone: {details['phone']}, Email: {details['email']}")
+                    return
+            print(f"Contact '{search}' not found.")
+
+        elif choice == "phone number":
+            search = input("Enter the phone number of the contact you would like to search for: ").strip()
+            for name, details in self.contacts.items():
+                if details["phone"] == search:
+                    print(f"Name: {name}, Phone: {details['phone']}, Email: {details['email']}")
+                    return
+            print(f"Contact with phone number '{search}' not found.")
+
+        elif choice == "email":
+            search = input("Enter the email of the contact you would like to search for: ").strip()
+            for name, details in self.contacts.items():
+                if details["email"] == search:
+                    print(f"Name: {name}, Phone: {details['phone']}, Email: {details['email']}")
+                    return
+            print(f"Contact with email '{search}' not found.")
+
+        else:
+            print("Invalid choice. Please try again.")
             return
 
-        if search in self.contacts:
-            print(f"Name: {search}, Phone: {self.contacts[search]['phone']}, Email: {self.contacts[search]['email']}")
-        else:
-            print(f"Contact {search} not found.")
-
     def delete_contact(self):
-        delete = input("Enter the name of the contact you would like to delete: ").capitalize().strip()
+        delete = input("Enter the name of the contact you would like to delete: ").strip().casefold()
 
-        if delete in self.contacts:
-            del self.contacts[delete]
-            self.save_contacts()
-            print(f"Contact {delete} deleted successfully.")
-        else:
-            print(f"Contact {delete} not found.")
+        for name in self.contacts.items():
+            if name.casefold() == delete:
+                del self.contacts[name]
+                self.save_contacts()
+                print(f"Contact '{name}' deleted successfully.")
+                return
+        print(f"Contact '{delete}' not found.")
+
+    def edit_contact(self):
+        edit = input("Enter the name of the contact you would like to edit: ").strip().casefold()
+        for name in self.contacts.items():
+            if name.casefold() == edit:
+                print(f"Editing contact '{edit}'. Leave fields blank to keep current values.")
+            else:
+                print(f"Contact '{edit}' not found.")
+                return
+
+            firstname = input("Enter new firstname: ").capitalize().strip()
+            lastname = input("Enter new lastname: ").capitalize().strip()
+            phone = input("Enter new phone: ").strip()
+            email = input("Enter new email: ").strip()
+
+            if firstname:
+                self.contacts[edit]['firstname'] = firstname
+
+            elif lastname:
+                self.contacts[edit]['lastname'] = lastname
+
+            elif phone:
+                self.contacts[edit]['phone'] = phone
+
+            elif email:
+                self.contacts[edit]['email'] = email
+
+        self.save_contacts()
+        print(f"Contact '{edit}' updated successfully.")
 
     def main(self):
         while True:
@@ -76,7 +135,8 @@ class ContactsBook:
             2. View Contacts
             3. Search Contact
             4. Delete Contact
-            5. Exit""")
+            5. Edit Contact
+            6. Exit""")
             choice = input("Enter your choice: ")
 
             if choice == '1':
@@ -88,6 +148,8 @@ class ContactsBook:
             elif choice == '4':
                 self.delete_contact()
             elif choice == '5':
+                self.edit_contact()
+            elif choice == '6':
                 self.save_contacts()
                 print("Exiting the program,,,")
                 break
