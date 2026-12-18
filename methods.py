@@ -91,7 +91,7 @@ class ContactsBook:
     def delete_contact(self):
         delete = input("Enter the name of the contact you would like to delete: ").strip().casefold()
 
-        for name in self.contacts.items():
+        for name, details in self.contacts.items():
             if name.casefold() == delete:
                 del self.contacts[name]
                 self.save_contacts()
@@ -101,7 +101,7 @@ class ContactsBook:
 
     def edit_contact(self):
         edit = input("Enter the name of the contact you would like to edit: ").strip().casefold()
-        for name in self.contacts.items():
+        for name, details in self.contacts.items():
             if name.casefold() == edit:
                 print(f"Editing contact '{edit}'. Leave fields blank to keep current values.")
             else:
@@ -114,16 +114,16 @@ class ContactsBook:
             email = input("Enter new email: ").strip()
 
             if firstname:
-                self.contacts[edit]['firstname'] = firstname
+                details['firstname'] = firstname
 
             elif lastname:
-                self.contacts[edit]['lastname'] = lastname
+                details['lastname'] = lastname
 
             elif phone:
-                self.contacts[edit]['phone'] = phone
+                details['phone'] = phone
 
             elif email:
-                self.contacts[edit]['email'] = email
+                details['email'] = email
 
         self.save_contacts()
         print(f"Contact '{edit}' updated successfully.")
